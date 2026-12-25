@@ -98,7 +98,8 @@ impl TryFrom<KeyEvent> for System {
                 Char('2') => Ok(Self::FocusTerminal),
                 Char('n') => Ok(Self::CreateFile),
                 Char('r') => Ok(Self::Continue),
-                Null | Char('@' | '`') => Ok(Self::ToggleTerminal),
+                // Unix terminals send NUL for Ctrl+@ / Ctrl+`, which crossterm reports as Ctrl+Space.
+                Null | Char('@' | '`' | ' ') => Ok(Self::ToggleTerminal),
                 _ => Err(format!("Unsupported CONTROL+{code:?} combination")),
             }
         } else {
@@ -120,6 +121,7 @@ mod tests {
             (KeyCode::Char('@'), KeyModifiers::CONTROL),
             (KeyCode::Char('`'), KeyModifiers::CONTROL),
             (KeyCode::Null, KeyModifiers::CONTROL),
+            (KeyCode::Char(' '), KeyModifiers::CONTROL),
             (
                 KeyCode::Char('2'),
                 KeyModifiers::CONTROL | KeyModifiers::SHIFT,
